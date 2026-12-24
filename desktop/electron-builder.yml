@@ -33,10 +33,10 @@ mac:
     target:
         - dmg
         - zip
-    artifactName: cobalt-${version}-mac-${arch}.${ext}
+    artifactName: cobalt-${version}-macos-${arch}.${ext}
 
 dmg:
-    artifactName: cobalt-${version}-${arch}.${ext}
+    artifactName: cobalt-${version}-macos-${arch}.${ext}
 
 win:
     icon: build/icon.png
@@ -48,14 +48,14 @@ nsis:
     oneClick: false
     perMachine: false
     allowToChangeInstallationDirectory: true
-    artifactName: cobalt-${version}-setup-${arch}.${ext}
+    artifactName: cobalt-${version}-windows-${arch}-setup.${ext}
 
 portable:
-    artifactName: cobalt-${version}-portable-${arch}.${ext}
+    artifactName: cobalt-${version}-windows-${arch}-portable.${ext}
 
 linux:
     icon: build/icon.png
     category: Utility
     executableName: cobalt
     target: AppImage
-    artifactName: cobalt-${version}-${arch}.${ext}
+    artifactName: cobalt-${version}-linux-x64.${ext}
