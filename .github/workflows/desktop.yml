@@ -16,9 +16,12 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    # macos-latest (macOS 26 arm64) is heavily capacity-constrained;
-                    # the macOS 15 images are the same arch and queue far less.
-                    - os: macos-15
+                    # the macOS arm64 pools (macos-latest / macos-15) are heavily
+                    # capacity-constrained and jobs can sit queued until they are
+                    # dropped, so both mac builds are packaged on the intel pool.
+                    # electron-builder cross-packages the arm64 app fine (nothing
+                    # arm64 is executed during packaging; codesign is arch-agnostic).
+                    - os: macos-15-intel
                       platform: mac-arm64
                       args: --mac --arm64
                     - os: macos-15-intel
