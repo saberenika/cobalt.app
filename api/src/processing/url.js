@@ -111,6 +111,12 @@ function aliasURL(url) {
                 url = new URL(`https://www.reddit.com/video/${parts[1]}`);
             }
             break;
+
+        case "spotify":
+            if (url.hostname === "spotify.link" && parts.length === 2) {
+                url = new URL(`https://open.spotify.com/shortLink/${parts[1]}`);
+            }
+            break;
     }
 
     return url;

@@ -6,6 +6,22 @@
     import BetaTesters from "$components/misc/BetaTesters.svelte";
 </script>
 
+<section id="desktop">
+<SectionHeading
+    title="desktop app"
+    sectionId="desktop"
+/>
+
+the cobalt desktop app for macOS, Windows and Linux was packaged by
+[Samuel Aberenika](https://github.com/samuelaberenika) — the source lives at
+[cobalt.app](https://github.com/samuelaberenika/cobalt.app).
+
+cobalt itself is made by the [cobalt team (imput)](https://github.com/imputnet/cobalt) ❤️
+thank you for building cobalt, keeping it open and source-first — this desktop version would not have been possible without your work.
+
+this desktop build is an unofficial wrapper around cobalt and is not affiliated with or endorsed by imput.
+</section>
+
 <section id="imput">
 <SectionHeading
     title="imput"

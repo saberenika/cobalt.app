@@ -28,6 +28,7 @@
 
     "link.invalid": "your link is invalid or this service is not supported yet. have you pasted the right link?",
     "link.unsupported": "{{ service }} is supported, but i couldn't recognize your link. have you pasted the right one?",
+    "spotify.unsupported_link": "spotify albums and playlists aren't supported yet — paste a link to a single track instead!",
 
     "fetch.fail": "something went wrong when fetching info from {{ service }} and i couldn't get anything for you. if this issue sticks, please report it!",
     "fetch.critical": "the {{ service }} module returned an error that i don't recognize. try again in a few seconds, but if this issue sticks, please report it!",

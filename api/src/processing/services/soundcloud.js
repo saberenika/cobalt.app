@@ -1,4 +1,4 @@
-import { env } from "../../config.js";
+import { env, genericUserAgent } from "../../config.js";
 import { resolveRedirectingURL } from "../url.js";
 
 const cachedID = {
@@ -8,8 +8,18 @@ const cachedID = {
 
 async function findClientID() {
     try {
-        const sc = await fetch('https://soundcloud.com/').then(r => r.text()).catch(() => {});
-        const scVersion = String(sc.match(/<script>window\.__sc_version="[0-9]{10}"<\/script>/)[0].match(/[0-9]{10}/));
+        const sc = await fetch('https://soundcloud.com/', {
+            headers: {
+                "user-agent": genericUserAgent,
+                "accept-language": "en",
+            }
+        }).then(r => r.text()).catch(() => {});
+        if (!sc) {
+            return cachedID.id || undefined;
+        }
+        const scVersion = sc.match(/<script>window\.__sc_version="([0-9]{10})"<\/script>/)?.[1]
+            || String(sc.match(/<script>window\.__sc_version="[0-9]{10}"<\/script>/)?.[0] || '').match(/[0-9]{10}/)?.[0]
+            || '';
 
         if (cachedID.version === scVersion) {
             return cachedID.id;
@@ -123,6 +133,29 @@ export default async function(obj) {
         bestAudio = "mp3"
     }
 
+    // most tracks now only expose HLS (fragmented AAC) transcodings.
+    // pick the highest quality hls stream and let cobalt's ffmpeg
+    // convert it into the requested audio format.
+    if (!selectedStream) {
+        const rankHls = (t) => {
+            const preset = t?.preset || "";
+            const bitrate = preset.match(/aac_(\d+)k/)?.[1];
+            if (bitrate) return Number(bitrate);
+            if (preset === "abr_sq") return 140;
+            if (preset === "abr_lq") return 80;
+            return 0;
+        };
+
+        const hlsStreams = (json.media.transcodings || [])
+            .filter(t => !t.snipped && `${t?.format?.protocol || ""}`.includes("hls"))
+            .sort((a, b) => rankHls(b) - rankHls(a));
+
+        if (hlsStreams.length) {
+            selectedStream = hlsStreams[0];
+            bestAudio = "m4a";
+        }
+    }
+
     if (!selectedStream) {
         return { error: "fetch.empty" };
     }
@@ -131,8 +164,14 @@ export default async function(obj) {
     fileUrl.searchParams.set("client_id", clientId);
     fileUrl.searchParams.set("track_authorization", json.track_authorization);
 
-    const file = await fetch(fileUrl)
-                     .then(async r => new URL((await r.json()).url))
+    const file = await fetch(fileUrl, {
+        headers: {
+            "user-agent": genericUserAgent,
+            origin: "https://soundcloud.com",
+            referer: "https://soundcloud.com/",
+        }
+    })
+                     .then(async r => r.ok ? new URL((await r.json()).url) : undefined)
                      .catch(() => {});
 
     if (!file) return { error: "fetch.empty" };

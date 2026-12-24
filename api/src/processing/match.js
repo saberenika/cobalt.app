@@ -29,6 +29,7 @@ import loom from "./services/loom.js";
 import facebook from "./services/facebook.js";
 import bluesky from "./services/bluesky.js";
 import newgrounds from "./services/newgrounds.js";
+import spotify from "./services/spotify.js";
 
 let freebind;
 
@@ -180,6 +181,15 @@ export default async function({ host, patternMatch, params, authType }) {
                 r = await soundcloud({
                     ...patternMatch,
                     format: params.audioFormat,
+                });
+                break;
+
+            case "spotify":
+                isAudioOnly = true;
+                isAudioMuted = false;
+                r = await spotify({
+                    ...patternMatch,
+                    audioFormat: params.audioFormat,
                 });
                 break;
 

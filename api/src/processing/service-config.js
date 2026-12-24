@@ -135,6 +135,21 @@ export const services = {
         ],
         subdomains: ["on", "m"],
     },
+    spotify: {
+        patterns: [
+            "track/:trackId",
+            "embed/track/:trackId",
+            "intl-:lang/track/:trackId",
+            "album/:albumId",
+            "embed/album/:albumId",
+            "intl-:lang/album/:albumId",
+            "playlist/:playlistId",
+            "embed/playlist/:playlistId",
+            "intl-:lang/playlist/:playlistId",
+            "shortLink/:shortLink",
+        ],
+        subdomains: ["open", "play", "embed"],
+    },
     streamable: {
         patterns: [
             ":id",

@@ -57,6 +57,12 @@ export const testers = {
         (pattern.author?.length <= 255 && pattern.song?.length <= 255) ||
         pattern.shortLink?.length <= 32,
 
+    "spotify": pattern =>
+        pattern.trackId?.length <= 32 ||
+        pattern.albumId?.length <= 32 ||
+        pattern.playlistId?.length <= 32 ||
+        pattern.shortLink?.length <= 32,
+
     "streamable": pattern =>
         pattern.id?.length <= 6,
 

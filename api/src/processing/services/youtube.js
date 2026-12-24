@@ -104,6 +104,36 @@ const cloneInnertube = async (customFetch, useSession) => {
     return yt;
 }
 
+// used by services that match their content to a youtube video
+// (e.g. spotify links, since spotify's own streams are drm protected)
+let searchClient;
+
+const getSearchClient = async () => {
+    if (!searchClient) {
+        searchClient = await Innertube.create();
+    }
+    return searchClient;
+};
+
+export const searchYouTube = async (query) => {
+    try {
+        const yt = await getSearchClient();
+        const results = await yt.search(query, { type: "video" });
+
+        return (results?.videos || []).map((video) => ({
+            id: video.video_id,
+            title: video.title?.toString?.() ?? "",
+            author: video.author?.name ?? "",
+            duration: video.duration?.seconds,
+            views: typeof video.view_count?.toString === "function"
+                ? video.view_count.toString()
+                : "",
+        }));
+    } catch {
+        return [];
+    }
+};
+
 const getHlsVariants = async (hlsManifest, dispatcher) => {
     if (!hlsManifest) {
         return { error: "youtube.no_hls_streams" };
