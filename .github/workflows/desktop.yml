@@ -16,9 +16,14 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    - os: macos-latest
-                      platform: mac
-                      args: --mac --arm64 --x64
+                    # macos-latest (macOS 26 arm64) is heavily capacity-constrained;
+                    # the macOS 15 images are the same arch and queue far less.
+                    - os: macos-15
+                      platform: mac-arm64
+                      args: --mac --arm64
+                    - os: macos-15-intel
+                      platform: mac-x64
+                      args: --mac --x64
                     - os: windows-latest
                       platform: win
                       args: --win --x64
