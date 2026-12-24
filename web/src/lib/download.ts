@@ -9,6 +9,15 @@ import { createDialog } from "$lib/state/dialogs";
 import type { DialogInfo } from "$lib/types/dialog";
 import type { CobaltFileUrlType } from "$lib/types/api";
 
+declare global {
+    interface Window {
+        cobaltDesktop?: {
+            platform: string;
+            downloadURL: (url: string) => void;
+        };
+    }
+}
+
 type DownloadFileParams = {
     url?: string,
     file?: File,
@@ -51,9 +60,16 @@ export const shareFile = async (file: File) => {
     });
 }
 
-export const openURL = (url: string, hasDialog = false) => {
+export const openURL = (url: string, hasDialog = false, forDownload = false) => {
     if (!['http:', 'https:'].includes(new URL(url).protocol)) {
         return alert('error: invalid url!');
+    }
+
+    // desktop app: hand file urls to the main process so they go through
+    // the native save dialog instead of an external browser window
+    if (forDownload && typeof window !== "undefined" && window.cobaltDesktop?.downloadURL) {
+        window.cobaltDesktop.downloadURL(url);
+        return;
     }
 
     const open = window.open(url, "_blank", "noopener,noreferrer");
@@ -132,7 +148,7 @@ export const downloadFile = ({ url, file, urlType }: DownloadFileParams) => {
                 return shareURL(url);
             } else if (pref === "download" && device.supports.directDownload
                     && !(device.is.iOS && urlType === "redirect")) {
-                return openURL(url);
+                return openURL(url, false, true);
             } else if (pref === "copy" && !file) {
                 return copyURL(url);
             }

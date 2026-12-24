@@ -29,6 +29,11 @@ cobalt is a media downloader that doesn't piss you off. it's friendly, efficient
 
 paste the link, get the file, move on. that simple, just how it should be.
 
+### cobalt desktop
+this fork also builds native desktop apps for macOS and Windows (and Linux) with electron, bundling the api and frontend so the app works without a hosted instance.
+- [desktop tree & readme](/desktop/)
+- installers are attached to [releases](https://github.com/samuelaberenika/cobalt.app/releases)
+
 ### cobalt monorepo
 this monorepo includes source code for api, frontend, and related packages:
 - [api tree & readme](/api/)

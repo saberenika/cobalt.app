@@ -1,6 +1,8 @@
 import { createCipheriv, createDecipheriv } from "crypto";
 
-const algorithm = "aes256";
+// "aes256" is an openssl-only alias; electron bundles boringssl, which
+// only accepts the canonical name. both runtimes support "aes-256-cbc".
+const algorithm = "aes-256-cbc";
 
 export function encryptStream(plaintext, iv, secret) {
     const buff = Buffer.from(JSON.stringify(plaintext));

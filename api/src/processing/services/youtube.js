@@ -1,5 +1,5 @@
 import HLS from "hls-parser";
-import ivm from "isolated-vm";
+import vm from "node:vm";
 
 import { fetch, Request } from "undici";
 import { Innertube, Platform, Session } from "youtubei.js";
@@ -9,17 +9,11 @@ import { getCookie } from "../cookie/manager.js";
 import { getYouTubeSession } from "../helpers/youtube-session.js";
 
 // https://github.com/LuanRT/YouTube.js/pull/1052
+// desktop builds cannot ship isolated-vm (native module), so the
+// youtube.js eval shim runs in node's built-in vm with a hard timeout.
 Platform.shim.eval = async (data) => {
-  const isolate = new ivm.Isolate();
-
-  try {
-    const context = await isolate.createContext();
-    const code = `(() => { ${data.output} })()`;
-    const script = await isolate.compileScript(code);
-    return await script.run(context, { copy: true, timeout: 5000 });
-  } finally {
-    isolate.dispose();
-  }
+  const code = `(() => { ${data.output} })()`;
+  return vm.runInNewContext(code, {}, { timeout: 5000 });
 }
 
 const PLAYER_REFRESH_PERIOD = 1000 * 60 * 15; // ms

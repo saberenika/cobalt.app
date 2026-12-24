@@ -69,7 +69,7 @@
                             if (file) {
                                 return openFile(file);
                             } else if (url) {
-                                return openURL(url, true);
+                                return openURL(url, true, true);
                             }
                         }}
                     >

@@ -7,6 +7,11 @@ node_modules
 
 # static build
 build
+!desktop/build/
+
+# desktop packaging output
+/desktop/dist
+/desktop/resources
 
 # secrets
 .env
@@ -20,3 +25,6 @@ docker-compose.yml
 
 # ide
 .vscode
+
+# crash dumps
+core.*

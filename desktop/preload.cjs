@@ -1,0 +1,17 @@
+const { contextBridge, ipcRenderer } = require("electron");
+
+const apiArg = process.argv.find((arg) => arg.startsWith("--cobalt-api-url="));
+const apiURL = apiArg ? apiArg.slice("--cobalt-api-url=".length) : undefined;
+
+if (apiURL) {
+    contextBridge.exposeInMainWorld("COBALT_API_URL", apiURL);
+}
+
+contextBridge.exposeInMainWorld("cobaltDesktop", {
+    platform: process.platform,
+    downloadURL: (url) => {
+        if (typeof url === "string" && /^https?:\/\//i.test(url)) {
+            ipcRenderer.send("cobalt:download-url", url);
+        }
+    },
+});

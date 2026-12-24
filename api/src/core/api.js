@@ -24,10 +24,19 @@ import * as APIKeys from "../security/api-keys.js";
 import * as Cookies from "../processing/cookie/manager.js";
 import * as YouTubeSession from "../processing/helpers/youtube-session.js";
 
+// packaged desktop builds have no .git directory; fall back gracefully
+const readGitInfo = async (fn, fallback) => {
+    try {
+        return await fn();
+    } catch {
+        return fallback;
+    }
+}
+
 const git = {
-    branch: await getBranch(),
-    commit: await getCommit(),
-    remote: await getRemote(),
+    branch: await readGitInfo(getBranch, process.env.COBALT_GIT_BRANCH || 'main'),
+    commit: await readGitInfo(getCommit, process.env.COBALT_GIT_COMMIT || 'unknown'),
+    remote: await readGitInfo(getRemote, 'imputnet/cobalt'),
 }
 
 const version = await getVersion();

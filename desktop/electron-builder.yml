@@ -1,0 +1,61 @@
+appId: app.cobalt.desktop
+productName: cobalt
+copyright: Copyright © 2026 cobalt contributors
+
+directories:
+    output: dist
+    buildResources: build
+
+files:
+    - main.mjs
+    - preload.cjs
+    - package.json
+    - "!resources/**"
+
+extraResources:
+    - from: resources/web
+      to: web
+    - from: resources/api
+      to: api
+    - from: resources/icon.png
+      to: icon.png
+
+asar: true
+npmRebuild: false
+afterPack: scripts/afterPack.cjs
+
+mac:
+    category: public.app-category.utilities
+    icon: build/icon.png
+    hardenedRuntime: false
+    gatekeeperAssess: false
+    identity: null
+    target:
+        - dmg
+        - zip
+    artifactName: cobalt-${version}-mac-${arch}.${ext}
+
+dmg:
+    artifactName: cobalt-${version}-${arch}.${ext}
+
+win:
+    icon: build/icon.png
+    target:
+        - nsis
+        - portable
+
+nsis:
+    oneClick: false
+    perMachine: false
+    allowToChangeInstallationDirectory: true
+    artifactName: cobalt-${version}-setup-${arch}.${ext}
+
+portable:
+    artifactName: cobalt-${version}-portable-${arch}.${ext}
+
+linux:
+    icon: build/icon.png
+    category: Utility
+    executableName: cobalt
+    target: AppImage
+    artifactName: cobalt-${version}-${arch}.${ext}
