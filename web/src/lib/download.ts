@@ -14,6 +14,9 @@ declare global {
         cobaltDesktop?: {
             platform: string;
             downloadURL: (url: string) => void;
+            getSavePath?: () => Promise<string | null>;
+            chooseSavePath?: () => Promise<string | null>;
+            clearSavePath?: () => Promise<string | null>;
         };
     }
 }

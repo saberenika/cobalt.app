@@ -14,7 +14,9 @@ import {
     createReadStream,
     existsSync,
     mkdirSync,
+    readFileSync,
     statSync,
+    writeFileSync,
 } from "node:fs";
 import { createServer } from "node:http";
 import net from "node:net";
@@ -71,6 +73,51 @@ const log = (...args) => {
     try {
         if (logFile) appendFileSync(logFile, line);
     } catch {}
+};
+
+// ---------------------------------------------------------------------------
+// persisted desktop settings (currently: download folder)
+// ---------------------------------------------------------------------------
+
+const desktopSettingsFile = () => path.join(app.getPath("userData"), "settings.json");
+
+const readDesktopSettings = () => {
+    try {
+        return JSON.parse(readFileSync(desktopSettingsFile(), "utf8")) || {};
+    } catch {
+        return {};
+    }
+};
+
+const writeDesktopSettings = (settings) => {
+    try {
+        const file = desktopSettingsFile();
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, JSON.stringify(settings, null, 2), "utf8");
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+const getSavePath = () => {
+    const savePath = readDesktopSettings().savePath;
+    return typeof savePath === "string" && savePath.length > 0 ? savePath : null;
+};
+
+const uniquePath = (dir, filename) => {
+    const target = path.join(dir, filename);
+    if (!existsSync(target)) return target;
+
+    const ext = path.extname(filename);
+    const base = path.basename(filename, ext);
+
+    for (let i = 1; i < 10000; i++) {
+        const candidate = path.join(dir, `${base} (${i})${ext}`);
+        if (!existsSync(candidate)) return candidate;
+    }
+
+    return target;
 };
 
 const findFreePort = () =>
@@ -448,6 +495,16 @@ const setupDownloads = () => {
             return;
         }
 
+        // user configured download folder (settings -> downloads)
+        const saveDir = getSavePath();
+        if (saveDir) {
+            try {
+                mkdirSync(saveDir, { recursive: true });
+                item.setSavePath(uniquePath(saveDir, filename));
+                return;
+            } catch {}
+        }
+
         const defaultPath = path.join(app.getPath("downloads"), filename);
 
         const target = dialog.showSaveDialogSync(mainWindow || undefined, {
@@ -520,6 +577,34 @@ if (!gotLock) {
         ) {
             mainWindow.webContents.downloadURL(url);
         }
+    });
+
+    ipcMain.handle("cobalt:get-save-path", () => getSavePath());
+
+    ipcMain.handle("cobalt:choose-save-path", async () => {
+        const current = getSavePath();
+
+        const result = await dialog.showOpenDialog(mainWindow || undefined, {
+            title: "Choose download folder",
+            buttonLabel: "Use this folder",
+            defaultPath: current || app.getPath("downloads"),
+            properties: ["openDirectory", "createDirectory"],
+        });
+
+        const dir = result.filePaths?.[0];
+        if (result.canceled || !dir) return current;
+
+        const settings = readDesktopSettings();
+        settings.savePath = dir;
+        writeDesktopSettings(settings);
+        return dir;
+    });
+
+    ipcMain.handle("cobalt:clear-save-path", () => {
+        const settings = readDesktopSettings();
+        delete settings.savePath;
+        writeDesktopSettings(settings);
+        return null;
     });
 
     app.whenReady().then(() => {

@@ -21,6 +21,7 @@
     import IconWorld from "@tabler/icons-svelte/IconWorld.svelte";
 
     import IconBug from "@tabler/icons-svelte/IconBug.svelte";
+    import IconFolder from "@tabler/icons-svelte/IconFolder.svelte";
     import IconAdjustmentsStar from "@tabler/icons-svelte/IconAdjustmentsStar.svelte";
 
     $: versionText = $version
@@ -68,6 +69,12 @@
                 title={$t("settings.page.metadata")}
                 icon={IconFileDownload}
                 iconColor="green"
+            />
+            <PageNavTab
+                path="/settings/downloads"
+                title={$t("settings.page.downloads")}
+                icon={IconFolder}
+                iconColor="blue"
             />
         </PageNavSection>
 

@@ -9,6 +9,7 @@
     "page.instances": "instances",
     "page.local": "local processing",
     "page.accessibility": "accessibility",
+    "page.downloads": "downloads",
 
     "theme": "theme",
     "theme.auto": "auto",
@@ -157,5 +158,13 @@
 
     "tabs": "navigation",
     "tabs.hide_remux": "hide the remux tab",
-    "tabs.hide_remux.description": "if you don't use the remux tool, you can hide it from the navigation bar."
+    "tabs.hide_remux.description": "if you don't use the remux tool, you can hide it from the navigation bar.",
+    "downloads.title": "download location",
+    "downloads.current": "save downloads to",
+    "downloads.ask": "ask me every time",
+    "downloads.description": "when a folder is chosen, downloads are saved there straight away without a dialog. files with the same name get a number added instead of being overwritten. leave it unset to pick a location with the save dialog every time.",
+    "downloads.choose": "choose folder",
+    "downloads.clear": "ask every time",
+    "downloads.loading": "loading...",
+    "downloads.desktop_only": "setting a download folder is only available in the cobalt desktop app."
 }

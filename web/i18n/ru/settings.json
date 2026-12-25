@@ -127,5 +127,14 @@
     "subtitles.none": "никакой",
     "local.saving.disabled": "никогда",
     "local.saving.preferred": "иногда",
-    "local.saving.forced": "всегда"
+    "local.saving.forced": "всегда",
+    "page.downloads": "загрузки",
+    "downloads.title": "папка сохранения",
+    "downloads.current": "сохранять загрузки в",
+    "downloads.ask": "спрашивать каждый раз",
+    "downloads.description": "если выбрана папка, файлы сохраняются туда сразу без диалога. файлы с одинаковым именем получают номер вместо перезаписи. оставьте пустым, чтобы каждый раз выбирать место в диалоге сохранения.",
+    "downloads.choose": "выбрать папку",
+    "downloads.clear": "спрашивать каждый раз",
+    "downloads.loading": "загрузка...",
+    "downloads.desktop_only": "выбор папки загрузок доступен только в десктопном приложении cobalt."
 }
