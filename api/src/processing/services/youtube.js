@@ -215,7 +215,7 @@ export default async function (o) {
     const quality = o.quality === "max" ? 9000 : Number(o.quality);
 
     let useHLS = o.youtubeHLS;
-    let innertubeClient = o.innertubeClient || env.customInnertubeClient || "IOS";
+    let innertubeClient = o.innertubeClient || env.customInnertubeClient || "VISIONOS";
 
     // HLS playlists from the iOS client don't contain the av1 video format.
     if (useHLS && o.codec === "av1") {
@@ -287,26 +287,48 @@ export default async function (o) {
     try {
         info = await yt.getBasicInfo(o.id, { client: innertubeClient });
     } catch (e) {
-        if (e?.info) {
-            let errorInfo;
-            try { errorInfo = JSON.parse(e?.info); } catch {}
-
-            if (errorInfo?.reason === "This video is private") {
-                return { error: "content.video.private" };
-            }
-            if (["INVALID_ARGUMENT", "UNAUTHENTICATED"].includes(errorInfo?.error?.status)) {
-                return { error: "youtube.api_error" };
-            }
+        // VISIONOS doesn't cover every video (e.g. made-for-kids);
+        // fall back to the old IOS client before giving up
+        if (innertubeClient === "VISIONOS") {
+            try {
+                info = await yt.getBasicInfo(o.id, { client: "IOS" });
+                innertubeClient = "IOS";
+            } catch {}
         }
 
-        if (e?.message === "This video is unavailable") {
-            return { error: "content.video.unavailable" };
-        }
+        if (!info) {
+            if (e?.info) {
+                let errorInfo;
+                try { errorInfo = JSON.parse(e?.info); } catch {}
 
-        return { error: "fetch.fail" };
+                if (errorInfo?.reason === "This video is private") {
+                    return { error: "content.video.private" };
+                }
+                if (["INVALID_ARGUMENT", "UNAUTHENTICATED"].includes(errorInfo?.error?.status)) {
+                    return { error: "youtube.api_error" };
+                }
+            }
+
+            if (e?.message === "This video is unavailable") {
+                return { error: "content.video.unavailable" };
+            }
+
+            return { error: "fetch.fail" };
+        }
     }
 
     if (!info) return { error: "fetch.fail" };
+
+    // if VISIONOS returned an unplayable response, retry with IOS
+    if (innertubeClient === "VISIONOS" && info.playability_status?.status !== "OK") {
+        try {
+            const fallback = await yt.getBasicInfo(o.id, { client: "IOS" });
+            if (fallback?.playability_status?.status === "OK") {
+                info = fallback;
+                innertubeClient = "IOS";
+            }
+        } catch {}
+    }
 
     const playability = info.playability_status;
     const basicInfo = info.basic_info;

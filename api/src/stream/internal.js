@@ -9,36 +9,52 @@ const min = (a, b) => a < b ? a : b;
 const serviceNeedsChunks = new Set(["youtube", "vk"]);
 
 async function* readChunks(streamInfo, size) {
-    let read = 0n, chunksSinceTransplant = 0;
+    let read = 0n, chunksSinceTransplant = 0, chunkSize = CHUNK_SIZE;
     while (read < size) {
         if (streamInfo.controller.signal.aborted) {
             throw new Error("controller aborted");
         }
 
+        const amount = min(chunkSize, size - read);
+
         const chunk = await request(streamInfo.url, {
             headers: {
                 ...getHeaders(streamInfo.service),
-                Range: `bytes=${read}-${read + CHUNK_SIZE}`
+                Range: `bytes=${read}-${read + amount - 1n}`
             },
             dispatcher: streamInfo.dispatcher,
             signal: streamInfo.controller.signal,
             maxRedirections: 4
         });
 
-        if (chunk.statusCode === 403 && chunksSinceTransplant >= 3 && streamInfo.transplant) {
-            chunksSinceTransplant = 0;
-            try {
-                await streamInfo.transplant(streamInfo.dispatcher);
+        if (chunk.statusCode === 403) {
+            // some googlevideo urls only serve small ranged chunks;
+            // shrink the chunk size instead of giving up
+            if (chunkSize > 1048576n) {
+                chunkSize = 1048576n;
+                chunk.body?.dump?.().catch?.(() => {});
                 continue;
-            } catch {}
+            }
+
+            if (chunksSinceTransplant >= 3 && streamInfo.transplant) {
+                chunksSinceTransplant = 0;
+                try {
+                    await streamInfo.transplant(streamInfo.dispatcher);
+                    continue;
+                } catch {}
+            }
         }
 
         chunksSinceTransplant++;
 
-        const expected = min(CHUNK_SIZE, size - read);
-        const received = BigInt(chunk.headers['content-length']);
+        const received = BigInt(chunk.headers['content-length'] || 0);
 
-        if (received < expected / 2n) {
+        if (!received) {
+            closeRequest(streamInfo.controller);
+            break;
+        }
+
+        if (received < amount / 2n) {
             closeRequest(streamInfo.controller);
         }
 
@@ -74,9 +90,34 @@ async function handleChunkedStream(streamInfo, res) {
             } else break;
         }
 
-        const size = BigInt(req.headers.get('content-length'));
+        let size = BigInt(req.headers.get('content-length') || 0);
+        let contentType = req.headers.get('content-type');
 
         if (req.status !== 200 || !size) {
+            // some googlevideo urls reject HEAD requests; probe with a
+            // single-byte ranged GET to discover the total size instead
+            const probe = await fetch(streamInfo.url, {
+                headers: {
+                    ...getHeaders(streamInfo.service),
+                    Range: "bytes=0-0"
+                },
+                dispatcher: streamInfo.dispatcher,
+                signal
+            }).catch(() => null);
+
+            if (probe) {
+                const range = probe.headers.get('content-range');
+                const total = range?.split('/')?.[1];
+                contentType = probe.headers.get('content-type') || contentType;
+                probe.body?.cancel().catch(() => {});
+
+                if ((probe.status === 206 || probe.status === 200) && total && /^\d+$/.test(total)) {
+                    size = BigInt(total);
+                }
+            }
+        }
+
+        if (!size) {
             return cleanup();
         }
 
@@ -91,10 +132,8 @@ async function handleChunkedStream(streamInfo, res) {
 
         const stream = Readable.from(generator);
 
-        for (const headerName of ['content-type', 'content-length']) {
-            const headerValue = req.headers.get(headerName);
-            if (headerValue) res.setHeader(headerName, headerValue);
-        }
+        if (contentType) res.setHeader('content-type', contentType);
+        res.setHeader('content-length', size.toString());
 
         pipe(stream, res, cleanup);
     } catch {
