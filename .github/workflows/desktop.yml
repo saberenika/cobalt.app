@@ -65,6 +65,24 @@ jobs:
               env:
                   CSC_IDENTITY_AUTO_DISCOVERY: "false"
 
+            - name: Rename mac artifacts
+              if: matrix.platform == 'mac-arm64' || matrix.platform == 'mac-x64'
+              shell: bash
+              run: |
+                  if [ "${{ matrix.platform }}" = "mac-arm64" ]; then
+                      label="apple-silicon"
+                  else
+                      label="intel"
+                  fi
+                  cd desktop/dist
+                  for f in *-macos-arm64.* *-macos-x64.*; do
+                      [ -e "$f" ] || continue
+                      new="${f/-macos-arm64./-macos-$label.}"
+                      new="${new/-macos-x64./-macos-$label.}"
+                      mv "$f" "$new"
+                  done
+                  ls -la
+
             - name: Upload artifacts
               uses: actions/upload-artifact@v4
               with:

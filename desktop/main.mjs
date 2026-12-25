@@ -643,8 +643,8 @@ if (!gotLock) {
             const find = (re) => assets.find((a) => re.test(a?.name || ""))?.browser_download_url;
             if (process.platform === "darwin") {
                 return process.arch === "arm64"
-                    ? (find(/macos-arm64\.dmg$/i) || find(/macos[^/]*\.dmg$/i))
-                    : (find(/macos-x64\.dmg$/i) || find(/macos[^/]*\.dmg$/i));
+                    ? (find(/macos-apple-silicon\.dmg$/i) || find(/macos-arm64\.dmg$/i) || find(/macos[^/]*\.dmg$/i))
+                    : (find(/macos-intel\.dmg$/i) || find(/macos-x64\.dmg$/i) || find(/macos[^/]*\.dmg$/i));
             }
             if (process.platform === "win32") {
                 return find(/windows-x64-setup\.exe$/i) || find(/windows[^/]*\.(exe|msi)$/i);
