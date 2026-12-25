@@ -29,11 +29,43 @@ cobalt is a media downloader that doesn't piss you off. it's friendly, efficient
 
 paste the link, get the file, move on. that simple, just how it should be.
 
-### cobalt desktop
-this fork also builds native desktop apps for macOS and Windows (and Linux) with electron, bundling the api and frontend so the app works without a hosted instance. it adds spotify track support (matched to the same audio on youtube) on top of cobalt's soundcloud support, plus a "supported services" section inside the app.
+## cobalt desktop
 
-- [desktop tree & readme](/desktop/)
-- installers are attached to [releases](https://github.com/saberenika/cobalt.app/releases)
+a native desktop app for macOS, Windows and Linux that bundles cobalt's api and web frontend with electron, so it runs completely on your device. no hosted instance, no browser tab, no setup.
+
+### download
+
+| platform | chip / type | download |
+| --- | --- | --- |
+| macOS | apple silicon (m1, m2, m3, m4) | [dmg installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-macos-apple-silicon.dmg) · [zip](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-macos-apple-silicon.zip) |
+| macOS | intel (x86_64) | [dmg installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-macos-intel.dmg) · [zip](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-macos-intel.zip) |
+| Windows | x64 | [setup installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-windows-x64-setup.exe) · [portable exe](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-windows-x64-portable.exe) |
+| Linux | x64 | [AppImage](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-linux-x64.AppImage) |
+
+these direct links point at the [cobalt desktop v11.7.3](https://github.com/saberenika/cobalt.app/releases/tag/v11.7.3) release. every version and asset is also listed on the [releases page](https://github.com/saberenika/cobalt.app/releases).
+
+### what's included
+
+- **works out of the box** - starts its own local cobalt api and serves the frontend inside an electron window, so nothing leaves your machine except the download requests themselves.
+- **more services** - youtube, spotify (track links are matched to the same audio on youtube), soundcloud and bandlab (track, post, revision and embed links), plus every other cobalt service such as tiktok, instagram, x/twitter, reddit, facebook, vimeo, twitch clips, bluesky and more.
+- **automatic downloads** - finished downloads save straight to the folder you choose in settings (or use the native save dialog), and the processing queue shows a clickable **saved to** path that opens the file in finder / explorer.
+- **supported services tab** - a clear list of every service, what it downloads, format notes, and credits inside the app.
+- **updates** - about → desktop app shows the installed version and checks github for a newer release, with a one-click download for your chip.
+- **local processing** - remuxing and audio extraction happen on your device, and the remux tab converts local files too.
+
+### install notes
+
+- macOS and Windows builds are **unsigned**:
+  - macOS: right-click the app → open the first time, or run `xattr -cr /Applications/cobalt.app`.
+  - Windows: on smart screen choose more info → run anyway.
+- the macOS `.zip` is the same app bundle as the dmg, without the installer.
+
+### build from source
+
+- [desktop tree & readme](/desktop/) - architecture, local dev commands and packaging details.
+- releases are built automatically by github actions when a `v*` tag is pushed.
+
+this desktop build is packaged by [samuel aberenika](https://github.com/saberenika). cobalt itself is made by the [cobalt team (imput)](https://github.com/imputnet/cobalt) - thank you for making it and keeping it open. this is an unofficial wrapper and is not affiliated with or endorsed by imput.
 
 ### cobalt monorepo
 this monorepo includes source code for api, frontend, and related packages:
