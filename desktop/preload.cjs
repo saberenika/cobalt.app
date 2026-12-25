@@ -22,4 +22,6 @@ contextBridge.exposeInMainWorld("cobaltDesktop", {
     getSavePath: () => ipcRenderer.invoke("cobalt:get-save-path"),
     chooseSavePath: () => ipcRenderer.invoke("cobalt:choose-save-path"),
     clearSavePath: () => ipcRenderer.invoke("cobalt:clear-save-path"),
+    getAppVersion: () => ipcRenderer.invoke("cobalt:get-app-version"),
+    checkForUpdates: () => ipcRenderer.invoke("cobalt:check-for-updates"),
 });

@@ -625,6 +625,85 @@ if (!gotLock) {
         return null;
     });
 
+    ipcMain.handle("cobalt:get-app-version", () => ({
+        version: app.getVersion(),
+        platform: process.platform,
+        arch: process.arch,
+    }));
+
+    ipcMain.handle("cobalt:check-for-updates", async () => {
+        const current = app.getVersion();
+
+        const parse = (v) => {
+            const m = String(v || "").trim().match(/^v?(\d+(?:\.\d+)*)/i);
+            return m ? m[1].split(".").map(Number) : [];
+        };
+
+        const pickAsset = (assets) => {
+            const find = (re) => assets.find((a) => re.test(a?.name || ""))?.browser_download_url;
+            if (process.platform === "darwin") {
+                return process.arch === "arm64"
+                    ? (find(/macos-arm64\.dmg$/i) || find(/macos[^/]*\.dmg$/i))
+                    : (find(/macos-x64\.dmg$/i) || find(/macos[^/]*\.dmg$/i));
+            }
+            if (process.platform === "win32") {
+                return find(/windows-x64-setup\.exe$/i) || find(/windows[^/]*\.(exe|msi)$/i);
+            }
+            if (process.platform === "linux") {
+                return find(/linux-x64\.AppImage$/i) || find(/linux[^/]*\.(appimage|deb|rpm)$/i);
+            }
+            return undefined;
+        };
+
+        try {
+            const res = await fetch("https://api.github.com/repos/saberenika/cobalt.app/releases/latest", {
+                headers: {
+                    "user-agent": `cobalt-desktop/${current}`,
+                    "accept": "application/vnd.github+json",
+                },
+                signal: AbortSignal.timeout(15000),
+            });
+
+            if (!res.ok) {
+                return {
+                    ok: false,
+                    current,
+                    error: res.status === 404 ? "no releases found yet" : `github returned ${res.status}`,
+                };
+            }
+
+            const release = await res.json();
+            const tag = String(release.tag_name || release.name || "");
+            const latest = tag.match(/^v?(\d+(?:\.\d+)*)/i)?.[1] || tag.replace(/^v/i, "");
+            const a = parse(latest), b = parse(current);
+
+            let hasUpdate = false;
+            for (let i = 0; i < Math.max(a.length, b.length); i++) {
+                const x = a[i] || 0, y = b[i] || 0;
+                if (x !== y) { hasUpdate = x > y; break; }
+            }
+
+            return {
+                ok: true,
+                current,
+                latest,
+                hasUpdate,
+                name: release.name || "",
+                url: release.html_url || "https://github.com/saberenika/cobalt.app/releases",
+                downloadUrl: pickAsset(release.assets || []) || release.html_url,
+                publishedAt: release.published_at || null,
+            };
+        } catch (error) {
+            return {
+                ok: false,
+                current,
+                error: error?.name === "TimeoutError" || error?.name === "AbortError"
+                    ? "github took too long to respond"
+                    : "couldn't reach github",
+            };
+        }
+    });
+
     app.whenReady().then(() => {
         if (process.platform === "darwin") {
             app.setAboutPanelOptions({

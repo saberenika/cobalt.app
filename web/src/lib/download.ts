@@ -18,6 +18,22 @@ declare global {
             getSavePath?: () => Promise<string | null>;
             chooseSavePath?: () => Promise<string | null>;
             clearSavePath?: () => Promise<string | null>;
+            getAppVersion?: () => Promise<{
+                version: string;
+                platform: string;
+                arch: string;
+            }>;
+            checkForUpdates?: () => Promise<{
+                ok: boolean;
+                current?: string;
+                latest?: string;
+                hasUpdate?: boolean;
+                name?: string;
+                url?: string;
+                downloadUrl?: string;
+                publishedAt?: string | null;
+                error?: string;
+            }>;
         };
     }
 }

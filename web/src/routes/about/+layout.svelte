@@ -11,6 +11,7 @@
     import IconChecklist from "@tabler/icons-svelte/IconChecklist.svelte";
     import IconUsersGroup from "@tabler/icons-svelte/IconUsersGroup.svelte";
     import IconHeartHandshake from "@tabler/icons-svelte/IconHeartHandshake.svelte";
+    import IconDeviceDesktop from "@tabler/icons-svelte/IconDeviceDesktop.svelte";
 </script>
 
 <PageNav
@@ -33,6 +34,12 @@
                 title={$t("about.page.community")}
                 icon={IconUsersGroup}
                 iconColor="purple"
+            />
+            <PageNavTab
+                path="/about/version"
+                title={$t("about.page.version")}
+                icon={IconDeviceDesktop}
+                iconColor="orange"
             />
         </PageNavSection>
 
