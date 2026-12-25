@@ -345,6 +345,13 @@ const startWeb = async () => {
 // window, downloads, navigation
 // ---------------------------------------------------------------------------
 
+const openExternal = (url) => {
+    log("open external:", url);
+    shell.openExternal(url).catch((error) => {
+        log("open external failed:", error?.message || error);
+    });
+};
+
 const buildMenu = () => {
     const isMac = process.platform === "darwin";
     const template = [
@@ -411,11 +418,11 @@ const buildMenu = () => {
             submenu: [
                 {
                     label: "cobalt.tools",
-                    click: () => shell.openExternal("https://cobalt.tools"),
+                    click: () => openExternal("https://cobalt.tools"),
                 },
                 {
                     label: "Source code",
-                    click: () => shell.openExternal("https://github.com/imputnet/cobalt"),
+                    click: () => openExternal("https://github.com/imputnet/cobalt"),
                 },
             ],
         },
@@ -463,7 +470,7 @@ const createWindow = () => {
         if (isLocalUrl(url)) {
             mainWindow.webContents.downloadURL(url);
         } else if (/^https?:\/\//i.test(url)) {
-            shell.openExternal(url);
+            openExternal(url);
         }
         return { action: "deny" };
     });
@@ -472,7 +479,7 @@ const createWindow = () => {
         if (!webURL || url.startsWith(webURL)) return;
         event.preventDefault();
         if (/^https?:\/\//i.test(url)) {
-            shell.openExternal(url);
+            openExternal(url);
         }
     });
 
@@ -565,6 +572,17 @@ if (!gotLock) {
         if (mainWindow) {
             if (mainWindow.isMinimized()) mainWindow.restore();
             mainWindow.focus();
+        }
+    });
+
+    ipcMain.on("cobalt:open-external", (event, url) => {
+        if (
+            mainWindow &&
+            typeof url === "string" &&
+            /^https?:\/\//i.test(url) &&
+            event.sender === mainWindow.webContents
+        ) {
+            openExternal(url);
         }
     });
 

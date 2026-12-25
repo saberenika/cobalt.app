@@ -14,6 +14,11 @@ contextBridge.exposeInMainWorld("cobaltDesktop", {
             ipcRenderer.send("cobalt:download-url", url);
         }
     },
+    openExternal: (url) => {
+        if (typeof url === "string" && /^https?:\/\//i.test(url)) {
+            ipcRenderer.send("cobalt:open-external", url);
+        }
+    },
     getSavePath: () => ipcRenderer.invoke("cobalt:get-save-path"),
     chooseSavePath: () => ipcRenderer.invoke("cobalt:choose-save-path"),
     clearSavePath: () => ipcRenderer.invoke("cobalt:clear-save-path"),

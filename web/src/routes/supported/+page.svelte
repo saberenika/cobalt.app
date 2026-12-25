@@ -224,16 +224,16 @@
         display: flex;
         justify-content: center;
         width: 100%;
-        height: 100%;
-        overflow: hidden;
+        height: max-content;
+        min-height: 100%;
     }
 
     #supported-scroll {
         width: 100%;
         max-width: 760px;
-        height: 100%;
-        overflow-y: auto;
+        height: max-content;
         padding: calc(var(--padding) * 2);
+        padding-bottom: calc(var(--padding) * 4);
         display: flex;
         flex-direction: column;
         gap: calc(var(--padding) * 1.5);
@@ -257,6 +257,7 @@
     .supported-section {
         display: flex;
         flex-direction: column;
+        flex-shrink: 0;
         gap: 10px;
     }
 
@@ -413,7 +414,7 @@
     @media screen and (max-width: 535px) {
         #supported-scroll {
             padding: var(--padding);
-            padding-bottom: calc(var(--sidebar-height-mobile) + var(--padding));
+            padding-bottom: calc(var(--sidebar-height-mobile) + var(--padding) * 2);
         }
     }
 </style>

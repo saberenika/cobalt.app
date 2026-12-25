@@ -14,6 +14,7 @@ declare global {
         cobaltDesktop?: {
             platform: string;
             downloadURL: (url: string) => void;
+            openExternal?: (url: string) => void;
             getSavePath?: () => Promise<string | null>;
             chooseSavePath?: () => Promise<string | null>;
             clearSavePath?: () => Promise<string | null>;
@@ -72,6 +73,13 @@ export const openURL = (url: string, hasDialog = false, forDownload = false) => 
     // the native save dialog instead of an external browser window
     if (forDownload && typeof window !== "undefined" && window.cobaltDesktop?.downloadURL) {
         window.cobaltDesktop.downloadURL(url);
+        return;
+    }
+
+    // desktop app: open links in the system browser through the main process
+    // (window.open interception is unreliable with noopener)
+    if (!forDownload && typeof window !== "undefined" && window.cobaltDesktop?.openExternal) {
+        window.cobaltDesktop.openExternal(url);
         return;
     }
 
