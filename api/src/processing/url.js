@@ -134,6 +134,13 @@ function cleanURL(url) {
     }
 
     switch (host) {
+        case "bandlab":
+            if (url.searchParams.get("id")) {
+                limitQuery('id');
+            } else if (url.searchParams.get("sharedKey")) {
+                limitQuery('sharedKey');
+            }
+            break;
         case "pinterest":
             url.hostname = 'pinterest.com';
             break;

@@ -25,6 +25,7 @@ export type CobaltQueueItemRunning = CobaltQueueBaseItem & {
 type CobaltQueueItemDone = CobaltQueueBaseItem & {
     state: "done",
     resultFile: File,
+    savedPath?: string,
 };
 
 type CobaltQueueItemError = CobaltQueueBaseItem & {

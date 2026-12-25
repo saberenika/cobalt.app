@@ -8,7 +8,7 @@
     import { getProgress } from "$lib/task-manager/queue";
     import { queueVisible } from "$lib/state/queue-visibility";
     import { currentTasks } from "$lib/state/task-manager/current-tasks";
-    import { clearQueue, queue as readableQueue } from "$lib/state/task-manager/queue";
+    import { clearQueue, queue as readableQueue, setSavedPath } from "$lib/state/task-manager/queue";
 
     import SectionHeading from "$components/misc/SectionHeading.svelte";
     import PopoverContainer from "$components/misc/PopoverContainer.svelte";
@@ -37,6 +37,14 @@
     onMount(() => {
         // clear old files from storage on first page load
         clearFileStorage();
+
+        const off = window.cobaltDesktop?.onFileSaved?.((info) => {
+            if (info?.filename && info?.path) {
+                setSavedPath(info.filename, info.path);
+            }
+        });
+
+        return () => off?.();
     });
 
     beforeNavigate((event) => {
@@ -63,7 +71,6 @@
                 <SectionHeading
                     title={$t("queue.title")}
                     sectionId="queue"
-                    beta
                     nolink
                 />
                 <div class="header-buttons">

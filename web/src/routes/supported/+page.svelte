@@ -54,6 +54,7 @@
             services: {
                 "soundcloud": { label: "soundcloud", description: "tracks & playlists — mp3, ogg, wav, opus" },
                 "spotify": { label: "spotify", description: "single tracks, matched to the same audio on youtube" },
+                "bandlab": { label: "bandlab", description: "track, post & revision links — m4a, mp3, ogg, wav, opus" },
             },
         },
     ];

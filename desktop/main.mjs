@@ -497,8 +497,21 @@ const setupDownloads = () => {
     session.defaultSession.on("will-download", (event, item) => {
         const filename = item.getFilename() || "cobalt-download";
 
+        const reportSaved = () => {
+            item.once("done", (_event, state) => {
+                if (state !== "completed") return;
+                const savedPath = item.getSavePath();
+                if (!savedPath || !mainWindow) return;
+                mainWindow.webContents.send("cobalt:file-saved", {
+                    filename,
+                    path: savedPath,
+                });
+            });
+        };
+
         if (autoSaveDir) {
             item.setSavePath(path.join(autoSaveDir, filename));
+            reportSaved();
             return;
         }
 
@@ -508,6 +521,7 @@ const setupDownloads = () => {
             try {
                 mkdirSync(saveDir, { recursive: true });
                 item.setSavePath(uniquePath(saveDir, filename));
+                reportSaved();
                 return;
             } catch {}
         }
@@ -526,6 +540,7 @@ const setupDownloads = () => {
         }
 
         item.setSavePath(target);
+        reportSaved();
     });
 };
 
@@ -594,6 +609,18 @@ if (!gotLock) {
             event.sender === mainWindow.webContents
         ) {
             mainWindow.webContents.downloadURL(url);
+        }
+    });
+
+    ipcMain.on("cobalt:show-item-in-folder", (event, filePath) => {
+        if (
+            mainWindow &&
+            typeof filePath === "string" &&
+            filePath.length > 0 &&
+            event.sender === mainWindow.webContents &&
+            existsSync(filePath)
+        ) {
+            shell.showItemInFolder(filePath);
         }
     });
 

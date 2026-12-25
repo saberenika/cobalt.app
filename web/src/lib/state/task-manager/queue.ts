@@ -73,6 +73,18 @@ export function itemError(id: UUID, workerId: UUID, error: string) {
     schedule();
 }
 
+export function setSavedPath(filename: string, savedPath: string) {
+    update(queueData => {
+        for (const id in queueData) {
+            const item = queueData[id];
+            if (item.state === "done" && item.filename === filename && item.savedPath !== savedPath) {
+                queueData[id] = { ...item, savedPath };
+            }
+        }
+        return queueData;
+    });
+}
+
 export function itemDone(id: UUID, file: File) {
     let filename: string | undefined;
     let mimeType: string | undefined;

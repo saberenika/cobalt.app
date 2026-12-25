@@ -30,6 +30,7 @@ import facebook from "./services/facebook.js";
 import bluesky from "./services/bluesky.js";
 import newgrounds from "./services/newgrounds.js";
 import spotify from "./services/spotify.js";
+import bandlab from "./services/bandlab.js";
 
 let freebind;
 
@@ -190,6 +191,15 @@ export default async function({ host, patternMatch, params, authType }) {
                 r = await spotify({
                     ...patternMatch,
                     audioFormat: params.audioFormat,
+                });
+                break;
+
+            case "bandlab":
+                isAudioOnly = true;
+                isAudioMuted = false;
+                r = await bandlab({
+                    ...patternMatch,
+                    url,
                 });
                 break;
 

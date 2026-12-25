@@ -1,4 +1,7 @@
 export const testers = {
+    "bandlab": pattern =>
+        pattern.id?.length >= 8 && pattern.id?.length <= 100,
+
     "bilibili": pattern =>
         (pattern.comId?.length <= 12 && pattern.partId?.length <= 3) ||
         (pattern.comId?.length <= 12 && !pattern.partId) ||

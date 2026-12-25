@@ -34,6 +34,8 @@ declare global {
                 publishedAt?: string | null;
                 error?: string;
             }>;
+            showItemInFolder?: (filePath: string) => void;
+            onFileSaved?: (callback: (info: { filename: string; path: string }) => void) => () => void;
         };
     }
 }

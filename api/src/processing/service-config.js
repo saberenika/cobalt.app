@@ -4,6 +4,17 @@ export const audioIgnore = new Set(["vk", "ok", "loom"]);
 export const hlsExceptions = new Set(["dailymotion", "vimeo", "rutube", "bsky", "youtube"]);
 
 export const services = {
+    bandlab: {
+        patterns: [
+            "track/:id",
+            "post/:id",
+            "revision/:id",
+            ":user/track/:id",
+            ":user/post/:id",
+            "embed?id=:id",
+            "embed/track?id=:id",
+        ],
+    },
     bilibili: {
         patterns: [
             "video/:comId",

@@ -20,6 +20,7 @@
     import IconLoader2 from "@tabler/icons-svelte/IconLoader2.svelte";
     import IconDownload from "@tabler/icons-svelte/IconDownload.svelte";
     import IconExclamationCircle from "@tabler/icons-svelte/IconExclamationCircle.svelte";
+    import IconFolderOpen from "@tabler/icons-svelte/IconFolderOpen.svelte";
 
     import IconFile from "@tabler/icons-svelte/IconFile.svelte";
     import IconMovie from "@tabler/icons-svelte/IconMovie.svelte";
@@ -215,6 +216,17 @@
                 {statusText}
             </div>
         </div>
+
+        {#if info.state === "done" && info.savedPath}
+            <button
+                class="saved-path"
+                title={info.savedPath}
+                onclick={() => window.cobaltDesktop?.showItemInFolder?.(info.savedPath!)}
+            >
+                <IconFolderOpen />
+                <span class="saved-path-text">{$t("queue.saved_to")} {info.savedPath}</span>
+            </button>
+        {/if}
     </div>
 
     <div class="file-actions">
@@ -327,6 +339,49 @@
         width: 16px;
         height: 16px;
         stroke-width: 2px;
+    }
+
+    .saved-path {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--gray);
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .saved-path:hover .saved-path-text {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        color: var(--secondary);
+    }
+
+    .saved-path:focus-visible {
+        outline: var(--focus-ring);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    .saved-path :global(svg) {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 14px;
+        stroke-width: 2px;
+    }
+
+    .saved-path-text {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        line-break: anywhere;
     }
 
     .status-icon,
