@@ -110,9 +110,48 @@ jobs:
             - name: List artifacts
               run: ls -la artifacts
 
+            - name: Generate release notes
+              run: |
+                  set -e
+                  VERSION="${GITHUB_REF_NAME#v}"
+                  BASE="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+                  section() {
+                    title="$1"; shift
+                    echo "### $title"
+                    for pattern in "$@"; do
+                      for f in artifacts/$pattern; do
+                        [ -e "$f" ] || continue
+                        name="$(basename "$f")"
+                        echo "- [$name]($BASE/$name)"
+                      done
+                    done
+                    echo
+                  }
+                  {
+                    echo "cobalt desktop **v${VERSION}** — the cobalt API and web app bundled into a native desktop app for macOS, Windows and Linux."
+                    echo
+                    echo "## Downloads"
+                    echo
+                    section "Mac — Apple Silicon (M1 / M2 / M3 / M4)" '*macos-apple-silicon.dmg' '*macos-apple-silicon.zip'
+                    section "Mac — Intel" '*macos-intel.dmg' '*macos-intel.zip'
+                    section "Windows" '*windows-x64-setup.exe' '*windows-x64-portable.exe'
+                    section "Linux" '*linux-x64.AppImage'
+                    echo "## What's included"
+                    echo "- YouTube, Spotify (matched to YouTube audio), SoundCloud and BandLab (tracks, posts and revisions)"
+                    echo "- finish-and-save downloads: files save automatically to your chosen folder, with a clickable saved path in the processing queue"
+                    echo "- About → desktop app shows the installed version and checks GitHub for updates"
+                    echo "- every other cobalt service is available too — see the supported tab in the app"
+                    echo
+                    echo "## Notes"
+                    echo "- macOS builds are unsigned: right-click the app → **Open** the first time, or run \`xattr -cr /Applications/cobalt.app\`"
+                    echo "- Windows builds are unsigned: on SmartScreen choose **More info** → **Run anyway**"
+                    echo "- the macOS \`.zip\` files are the same app bundle without the dmg installer"
+                  } > release-body.md
+                  cat release-body.md
+
             - name: Create release
               uses: softprops/action-gh-release@v2
               with:
                   name: cobalt desktop ${{ github.ref_name }}
-                  generate_release_notes: true
+                  body_path: release-body.md
                   files: artifacts/*
