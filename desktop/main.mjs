@@ -528,7 +528,7 @@ if (!gotLock) {
                 applicationName: APP_NAME,
                 applicationVersion: app.getVersion(),
                 copyright: "cobalt by imput; desktop app by Samuel Aberenika",
-                credits: "desktop app for macOS, Windows and Linux by Samuel Aberenika — github.com/samuelaberenika\n\nbuilt on cobalt, made by the cobalt team (imput) — github.com/imputnet/cobalt. thank you for making it and keeping it open.\n\nunofficial desktop wrapper, not affiliated with or endorsed by imput.",
+                credits: "desktop app for macOS, Windows and Linux by Samuel Aberenika — github.com/saberenika\n\nbuilt on cobalt, made by the cobalt team (imput) — github.com/imputnet/cobalt. thank you for making it and keeping it open.\n\nunofficial desktop wrapper, not affiliated with or endorsed by imput.",
             });
         }
         start();

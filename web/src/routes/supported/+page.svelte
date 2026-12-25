@@ -195,12 +195,12 @@
                         <div class="credit-role">{$t("supported.credits.desktop.prefix")}</div>
                         <button
                             class="credit-link"
-                            on:click={() => openURL("https://github.com/samuelaberenika", false)}
+                            on:click={() => openURL("https://github.com/saberenika", false)}
                         >
                             <IconBrandGithub />
                             <span>Samuel Aberenika</span>
                         </button>
-                        <div class="credit-sub">github.com/samuelaberenika</div>
+                        <div class="credit-sub">github.com/saberenika</div>
                     </div>
                     <div class="credit-card">
                         <div class="credit-role">{$t("supported.credits.cobalt.prefix")}</div>

@@ -46,7 +46,7 @@ macOS and Windows installers are built in CI (`.github/workflows/desktop.yml`) o
 - `api/src/processing/services/soundcloud.js` – fixed: SoundCloud now only serves HLS (fragmented AAC) transcodings for most tracks, so the service falls back to the best HLS stream (`aac_160k` etc.) and cobalt's ffmpeg converts it to the requested format.
 - `api/src/processing/services/youtube.js` – exported `searchYouTube()` for the Spotify matcher.
 - `web/src/routes/supported/+page.svelte` – "supported services" section in the app listing every service with descriptions, formats, notes (incl. how Spotify works) and credits.
-- `web/i18n/en/about/credits.md` – credits: desktop app by Samuel Aberenika (github.com/samuelaberenika), thank-you to the cobalt team (imput). macOS About panel carries the same credits.
+- `web/i18n/en/about/credits.md` – credits: desktop app by Samuel Aberenika (github.com/saberenika), thank-you to the cobalt team (imput). macOS About panel carries the same credits.
 - `api/package.json` – removed `isolated-vm` (native module). `api/src/processing/services/youtube.js` now uses node's built-in `vm` for the youtube.js eval shim.
 - `api/src/misc/crypto.js` – tunnel payload cipher uses canonical `aes-256-cbc` (Electron bundles BoringSSL, which rejects OpenSSL's `aes256` alias).
 - `api/src/core/api.js` – git info falls back gracefully when there is no `.git` directory (packaged builds).

@@ -13,8 +13,8 @@
 />
 
 the cobalt desktop app for macOS, Windows and Linux was packaged by
-[Samuel Aberenika](https://github.com/samuelaberenika) — the source lives at
-[cobalt.app](https://github.com/samuelaberenika/cobalt.app).
+[Samuel Aberenika](https://github.com/saberenika) — the source lives at
+[cobalt.app](https://github.com/saberenika/cobalt.app).
 
 cobalt itself is made by the [cobalt team (imput)](https://github.com/imputnet/cobalt) ❤️
 thank you for building cobalt, keeping it open and source-first — this desktop version would not have been possible without your work.

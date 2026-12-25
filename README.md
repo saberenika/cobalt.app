@@ -32,9 +32,9 @@ paste the link, get the file, move on. that simple, just how it should be.
 ### cobalt desktop
 this fork also builds native desktop apps for macOS and Windows (and Linux) with electron, bundling the api and frontend so the app works without a hosted instance. it adds spotify track support (matched to the same audio on youtube) on top of cobalt's soundcloud support, plus a "supported services" section inside the app.
 
-desktop packaging by [Samuel Aberenika](https://github.com/samuelaberenika). cobalt is made by the [cobalt team (imput)](https://github.com/imputnet/cobalt) — thank you for making it and keeping it open.
+desktop packaging by [Samuel Aberenika](https://github.com/saberenika). cobalt is made by the [cobalt team (imput)](https://github.com/imputnet/cobalt) — thank you for making it and keeping it open.
 - [desktop tree & readme](/desktop/)
-- installers are attached to [releases](https://github.com/samuelaberenika/cobalt.app/releases)
+- installers are attached to [releases](https://github.com/saberenika/cobalt.app/releases)
 
 ### cobalt monorepo
 this monorepo includes source code for api, frontend, and related packages:
