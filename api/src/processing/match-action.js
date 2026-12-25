@@ -27,7 +27,7 @@ export default function({
         defaultParams = {
             url: r.urls,
             headers: r.headers,
-            service: host,
+            service: r.streamService || host,
             filename: r.filenameAttributes ?
                     createFilename(r.filenameAttributes, filenameStyle, isAudioOnly, isAudioMuted) : r.filename,
             fileMetadata: !disableMetadata ? r.fileMetadata : false,

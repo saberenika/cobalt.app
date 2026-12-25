@@ -19,6 +19,26 @@ const clearPipelineCache = (queueItem: CobaltQueueItem) => {
     return queueItem;
 }
 
+// desktop app: save completed local-processing results automatically
+// (no hidden queue download button to find)
+const autoDownload = (file: File, name: string, mimeType?: string) => {
+    if (typeof window === "undefined" || !window.cobaltDesktop) return;
+
+    try {
+        // the file read from opfs is named by its uuid; restore the real name
+        const named = new File([file], name, { type: mimeType || file.type });
+        const url = URL.createObjectURL(named);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = named.name;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {}
+}
+
 let update: (_: Updater<CobaltQueue>) => void;
 
 export const queue = readable<CobaltQueue>(
@@ -54,9 +74,14 @@ export function itemError(id: UUID, workerId: UUID, error: string) {
 }
 
 export function itemDone(id: UUID, file: File) {
+    let filename: string | undefined;
+    let mimeType: string | undefined;
+
     update(queueData => {
         if (queueData[id]) {
             queueData[id] = clearPipelineCache(queueData[id]);
+            filename = queueData[id].filename;
+            mimeType = queueData[id].mimeType;
 
             queueData[id] = {
                 ...queueData[id],
@@ -67,6 +92,7 @@ export function itemDone(id: UUID, file: File) {
         return queueData;
     });
 
+    if (filename) autoDownload(file, filename, mimeType);
     schedule();
 }
 

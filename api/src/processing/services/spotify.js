@@ -171,19 +171,19 @@ export default async function (obj) {
 
     const date = entity.releaseDate?.isoString?.slice(0, 10);
 
-    // youtube's original request would be replayed against the spotify service
-    // on tunnel refresh, so don't forward it.
+    // don't forward youtube's originalRequest: it would be replayed against
+    // the spotify service on tunnel refresh.
+    // streamService tells cobalt's stream layer to treat these urls like
+    // youtube ones (chunked range requests + youtube headers), which avoids
+    // googlevideo's ~30KB/s throttling of plain full downloads.
     const { originalRequest, ...rest } = ytResult;
 
     return {
         ...rest,
+        streamService: "youtube",
         bestAudio: "m4a",
         cropCover: false,
         ...(cover ? { cover } : {}),
-        originalRequest: {
-            trackId: obj.trackId,
-            isAudioOnly: true,
-        },
         filenameAttributes: {
             service: "spotify",
             id: obj.trackId,
