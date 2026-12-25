@@ -1,7 +1,7 @@
 {
     "name": "cobalt-desktop",
     "productName": "cobalt",
-    "version": "11.7.3",
+    "version": "11.7.2",
     "description": "cobalt desktop app for macOS and Windows",
     "private": true,
     "type": "module",
