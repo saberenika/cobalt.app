@@ -60,6 +60,9 @@ jobs:
             - name: Stage api
               run: pnpm --filter @imput/cobalt-api deploy --prod desktop/resources/api/app
 
+            - name: Flatten api dependencies for packaging
+              run: node desktop/scripts/flatten-api.mjs desktop/resources/api/app
+
             - name: Build desktop app
               run: pnpm --filter cobalt-desktop exec electron-builder ${{ matrix.args }} --publish never
               env:
@@ -136,6 +139,9 @@ jobs:
                     section "Mac — Intel" '*macos-intel.dmg' '*macos-intel.zip'
                     section "Windows" '*windows-x64-setup.exe' '*windows-x64-portable.exe'
                     section "Linux" '*linux-x64.AppImage'
+                    echo "## Fixes"
+                    echo "- fixed the Windows builds failing to start the bundled api with \`Cannot find package 'fflate'\`: the api's pnpm dependencies are now flattened into a real \`node_modules\` tree before packaging, so \`youtubei.js\` and its transitive dependencies resolve on every platform"
+                    echo
                     echo "## What's included"
                     echo "- YouTube, Spotify (matched to YouTube audio), SoundCloud and BandLab (tracks, posts and revisions)"
                     echo "- finish-and-save downloads: files save automatically to your chosen folder, with a clickable saved path in the processing queue"

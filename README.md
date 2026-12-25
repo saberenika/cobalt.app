@@ -37,12 +37,12 @@ a native desktop app for macOS, Windows and Linux that bundles cobalt's api and 
 
 | platform | chip / type | download |
 | --- | --- | --- |
-| macOS | apple silicon (m1, m2, m3, m4) | [dmg installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-macos-apple-silicon.dmg) · [zip](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-macos-apple-silicon.zip) |
-| macOS | intel (x86_64) | [dmg installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-macos-intel.dmg) · [zip](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-macos-intel.zip) |
-| Windows | x64 | [setup installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-windows-x64-setup.exe) · [portable exe](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-windows-x64-portable.exe) |
-| Linux | x64 | [AppImage](https://github.com/saberenika/cobalt.app/releases/download/v11.7.3/cobalt-11.7.3-linux-x64.AppImage) |
+| macOS | apple silicon (m1, m2, m3, m4) | [dmg installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.4/cobalt-11.7.4-macos-apple-silicon.dmg) · [zip](https://github.com/saberenika/cobalt.app/releases/download/v11.7.4/cobalt-11.7.4-macos-apple-silicon.zip) |
+| macOS | intel (x86_64) | [dmg installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.4/cobalt-11.7.4-macos-intel.dmg) · [zip](https://github.com/saberenika/cobalt.app/releases/download/v11.7.4/cobalt-11.7.4-macos-intel.zip) |
+| Windows | x64 | [setup installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.4/cobalt-11.7.4-windows-x64-setup.exe) · [portable exe](https://github.com/saberenika/cobalt.app/releases/download/v11.7.4/cobalt-11.7.4-windows-x64-portable.exe) |
+| Linux | x64 | [AppImage](https://github.com/saberenika/cobalt.app/releases/download/v11.7.4/cobalt-11.7.4-linux-x64.AppImage) |
 
-these direct links point at the [cobalt desktop v11.7.3](https://github.com/saberenika/cobalt.app/releases/tag/v11.7.3) release. every version and asset is also listed on the [releases page](https://github.com/saberenika/cobalt.app/releases).
+these direct links point at the [cobalt desktop v11.7.4](https://github.com/saberenika/cobalt.app/releases/tag/v11.7.4) release. every version and asset is also listed on the [releases page](https://github.com/saberenika/cobalt.app/releases).
 
 ### what's included
 
