@@ -70,12 +70,14 @@ const ffmpeg = async (
             return error("queue.ffmpeg.no_input_format");
         }
 
-        // handle the edge case when a video doesn't have an audio track
-        // but user still tries to extract it
-        if (files.length === 1 && file_info.streams?.length === 1) {
-            if (output.type?.startsWith("audio") && file_info.streams[0].codec_type !== "audio") {
-                return error("queue.ffmpeg.no_audio_channel");
-            }
+        // handle the edge case when an uploaded file doesn't have an audio track
+        // but the selected output is audio (remux "extract audio" mode)
+        if (
+            files.length === 1 &&
+            output.type?.startsWith("audio") &&
+            !file_info.streams?.some(s => s.codec_type === "audio")
+        ) {
+            return error("queue.ffmpeg.no_audio_channel");
         }
 
         self.postMessage({

@@ -143,6 +143,7 @@ jobs:
                     echo "- fixed the Windows builds failing to start the bundled api with \`Cannot find package 'fflate'\`: the api's pnpm dependencies are now flattened into a real \`node_modules\` tree before packaging, so \`youtubei.js\` and its transitive dependencies resolve on every platform"
                     echo
                     echo "## What's included"
+                    echo "- **convert tab**: upload a local video or audio file and either remux it or extract the audio track as \`mp3\`, \`m4a\` or \`wav\` (processed on-device; the home page links straight to audio extraction)"
                     echo "- YouTube, Spotify (matched to YouTube audio), SoundCloud and BandLab (tracks, posts and revisions)"
                     echo "- finish-and-save downloads: files save automatically to your chosen folder, with a clickable saved path in the processing queue"
                     echo "- About → desktop app shows the installed version and checks GitHub for updates"

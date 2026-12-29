@@ -19,6 +19,58 @@ export const getMediaType = (type: string) => {
     }
 }
 
+export const audioExtractFormats = ["mp3", "m4a", "wav"] as const;
+export type AudioExtractFormat = typeof audioExtractFormats[number];
+
+const audioExtractOptions: Record<AudioExtractFormat, { mimeType: string; ffargs: string[] }> = {
+    mp3: {
+        mimeType: "audio/mpeg",
+        ffargs: ["-vn", "-b:a", "192k", "-f", "mp3"],
+    },
+    m4a: {
+        mimeType: "audio/mp4",
+        ffargs: ["-vn", "-b:a", "192k", "-f", "ipod"],
+    },
+    wav: {
+        mimeType: "audio/wav",
+        ffargs: ["-vn", "-f", "wav"],
+    },
+};
+
+export const createAudioExtractPipeline = (
+    file: File,
+    format: AudioExtractFormat = "mp3"
+) => {
+    const parentId = uuid();
+    const option = audioExtractOptions[format];
+    const baseName = file.name.replace(/\.[^.]+$/, "") || file.name;
+
+    const pipeline: CobaltPipelineItem[] = [{
+        worker: "encode",
+        workerId: uuid(),
+        parentId,
+        workerArgs: {
+            files: [file],
+            ffargs: option.ffargs,
+            output: {
+                type: option.mimeType,
+                format,
+            },
+        },
+    }];
+
+    addItem({
+        id: parentId,
+        state: "waiting",
+        pipeline,
+        filename: `${baseName}.${format}`,
+        mimeType: option.mimeType,
+        mediaType: "audio",
+    });
+
+    openQueuePopover();
+};
+
 export const createRemuxPipeline = (file: File) => {
     const parentId = uuid();
     const mediaType = getMediaType(file.type);

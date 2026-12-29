@@ -1,8 +1,12 @@
 {
-    "bullet.purpose.title": "what does remux do?",
-    "bullet.purpose.description": "remux fixes any issues with the file container, such as missing time info. it helps increase compatibility with old software, such as vegas pro and windows media player.",
+    "mode.label": "output",
+    "mode.remux": "remux file",
+    "mode.audio": "extract audio",
+    "format.label": "format",
+    "bullet.purpose.title": "remux or extract audio",
+    "bullet.purpose.description": "remux repairs container issues losslessly. switch to extract audio to pull the soundtrack out of a video file as mp3, m4a or wav.",
     "bullet.explainer.title": "how does it work?",
-    "bullet.explainer.description": "remuxing takes existing codec data and copies it over to a new media container. it's lossless; media data doesn't get re-encoded.",
+    "bullet.explainer.description": "remuxing copies existing codec data into a new container. audio extraction decodes the soundtrack and re-encodes it locally at 192 kbps; wav is uncompressed.",
     "bullet.privacy.title": "on-device processing",
-    "bullet.privacy.description": "cobalt remuxes files locally. files never leave your device, so processing is nearly instant."
+    "bullet.privacy.description": "cobalt processes uploaded files locally. they never leave your device, so nothing is sent to a server."
 }

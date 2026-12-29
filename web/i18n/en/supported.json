@@ -18,7 +18,7 @@
     "feature.photos": "photos, gifs and multi-item pickers for carousels and sidecars",
     "feature.metadata": "metadata tags, cover art, subtitles where available, and three filename styles",
     "feature.local": "local processing: remuxing and audio extraction can run on your device",
-    "feature.remux": "the remux tab converts any local video or audio file you drop on it",
+    "feature.remux": "the convert tab remuxes any local video or audio file, or extracts its audio track as mp3, m4a or wav",
     "credits.desktop.prefix": "desktop app for macos, windows and linux packaged by",
     "credits.cobalt.prefix": "cobalt itself is made by the cobalt team",
     "credits.cobalt.suffix": "— thank you for building it and keeping it open, this desktop version wouldn't exist without your work.",

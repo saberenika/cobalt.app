@@ -34,7 +34,7 @@
         <div id="sidebar-actions" class="sidebar-inner-container">
             <SidebarTab name="save" path="/" icon={IconDownload} />
             {#if !$settings.appearance.hideRemuxTab}
-                <SidebarTab name="remux" path="/remux" icon={IconRepeat} beta />
+                <SidebarTab name="remux" path="/remux" icon={IconRepeat} />
             {/if}
             <SidebarTab name="supported" path="/supported" icon={IconListCheck} />
         </div>

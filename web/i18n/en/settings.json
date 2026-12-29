@@ -157,8 +157,8 @@
     "local.webcodecs.description": "when decoding or encoding files, cobalt will try to use webcodecs. this feature allows for GPU-accelerated processing of media files, meaning that all decoding & encoding will be way faster.\n\navailability and stability of this feature depends on your device's and browser's capabilities. stuff might break or not work properly.",
 
     "tabs": "navigation",
-    "tabs.hide_remux": "hide the remux tab",
-    "tabs.hide_remux.description": "if you don't use the remux tool, you can hide it from the navigation bar.",
+    "tabs.hide_remux": "hide the convert tab",
+    "tabs.hide_remux.description": "if you don't use local remuxing or audio extraction, you can hide it from the navigation bar.",
     "downloads.title": "download location",
     "downloads.current": "save downloads to",
     "downloads.ask": "ask me every time",
