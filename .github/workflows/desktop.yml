@@ -146,7 +146,7 @@ jobs:
                     echo "- **convert tab**: upload a local video or audio file and either remux it or extract the audio track as \`mp3\`, \`m4a\` or \`wav\` (processed on-device; the home page links straight to audio extraction)"
                     echo "- YouTube, Spotify (matched to YouTube audio), SoundCloud and BandLab (tracks, posts and revisions)"
                     echo "- finish-and-save downloads: files save automatically to your chosen folder, with a clickable saved path in the processing queue"
-                    echo "- About → desktop app shows the installed version and checks GitHub for updates"
+                    echo "- About → desktop app checks GitHub for updates, then downloads and installs the right build in place with a progress bar and restarts"
                     echo "- every other cobalt service is available too — see the supported tab in the app"
                     echo
                     echo "## Notes"

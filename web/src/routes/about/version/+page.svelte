@@ -23,8 +23,19 @@
         name?: string;
         url?: string;
         downloadUrl?: string;
+        assetName?: string | null;
+        assetSize?: number;
+        canInstall?: boolean;
         publishedAt?: string | null;
         error?: string;
+    };
+
+    type UpdateProgress = {
+        phase: "downloading" | "installing" | "error";
+        percent?: number | null;
+        received?: number;
+        total?: number;
+        message?: string;
     };
 
     const api = browser ? window.cobaltDesktop : undefined;
@@ -33,10 +44,22 @@
     let result = $state<UpdateResult | null>(null);
     let checking = $state(false);
     let loaded = $state(false);
+    let installing = $state(false);
+    let progress = $state<UpdateProgress | null>(null);
+    let installError = $state<string | null>(null);
+
+    const formatBytes = (bytes?: number) => {
+        if (!bytes || bytes <= 0) return "";
+        if (bytes >= 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`;
+        if (bytes >= 1024 * 1024) return `${Math.round(bytes / 1024 / 1024)} MB`;
+        return `${Math.round(bytes / 1024)} KB`;
+    };
 
     const runCheck = async () => {
-        if (!api?.checkForUpdates || checking) return;
+        if (!api?.checkForUpdates || checking || installing) return;
         checking = true;
+        installError = null;
+        progress = null;
         try {
             result = await api.checkForUpdates();
         } catch {
@@ -44,6 +67,35 @@
         }
         checking = false;
     };
+
+    const installUpdate = async () => {
+        if (!api?.installUpdate || installing) return;
+        installing = true;
+        installError = null;
+        progress = { phase: "downloading", percent: 0 };
+        try {
+            const res = await api.installUpdate();
+            if (!res?.ok) {
+                installing = false;
+                installError = res?.error || "couldn't install the update";
+            }
+        } catch {
+            installing = false;
+            installError = "couldn't install the update";
+        }
+    };
+
+    onMount(() => {
+        if (!api?.onUpdateProgress) return;
+        return api.onUpdateProgress((info: UpdateProgress) => {
+            progress = info;
+            if (info.phase === "installing") installing = true;
+            if (info.phase === "error") {
+                installing = false;
+                installError = info.message || "couldn't install the update";
+            }
+        });
+    });
 
     onMount(async () => {
         if (api?.getAppVersion) {
@@ -93,7 +145,7 @@
             <button
                 class="button check-button"
                 onclick={runCheck}
-                disabled={checking || !api?.checkForUpdates}
+                disabled={checking || installing || !api?.checkForUpdates}
             >
                 <span class:spin={checking} class="icon-wrap"><IconRefresh /></span>
                 {#if checking}
@@ -127,14 +179,47 @@
                         <div class="status-sub">
                             v{appInfo?.version} → v{result.latest}
                         </div>
+
+                        {#if progress?.phase === "downloading" || installing}
+                            <div class="progress-block">
+                                <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress?.percent ?? 0}>
+                                    <div class="progress-fill" style:width={`${progress?.percent ?? 0}%`}></div>
+                                </div>
+                                <div class="progress-text">
+                                    {#if progress?.phase === "installing" || progress?.percent === 100}
+                                        {$t("about.version.restarting")}
+                                    {:else}
+                                        {$t("about.version.downloading", { value: String(progress?.percent ?? 0) })}
+                                        {#if progress?.received && progress?.total}
+                                            <span class="progress-size">{formatBytes(progress.received)} / {formatBytes(progress.total)}</span>
+                                        {/if}
+                                    {/if}
+                                </div>
+                            </div>
+                        {/if}
+
+                        {#if installError}
+                            <div class="install-error">{$t("about.version.install_error")}: {installError}</div>
+                        {/if}
+
                         <div class="status-actions">
-                            <button class="button primary-button" onclick={() => openLink(result?.downloadUrl || result?.url)}>
-                                <IconCloudDownload />
-                                {$t("about.version.download")}
-                            </button>
-                            <button class="button small-button" onclick={() => openLink(result?.url)}>
-                                {$t("about.version.release")}
-                            </button>
+                            {#if result.canInstall}
+                                <button class="button primary-button" onclick={installUpdate} disabled={installing}>
+                                    <IconCloudDownload />
+                                    {installing ? $t("about.version.updating") : $t("about.version.install")}
+                                </button>
+                                <button class="button small-button" onclick={() => openLink(result?.url)} disabled={installing}>
+                                    {$t("about.version.release")}
+                                </button>
+                            {:else}
+                                <button class="button primary-button" onclick={() => openLink(result?.downloadUrl || result?.url)}>
+                                    <IconCloudDownload />
+                                    {$t("about.version.download")}
+                                </button>
+                                <button class="button small-button" onclick={() => openLink(result?.url)}>
+                                    {$t("about.version.release")}
+                                </button>
+                            {/if}
                         </div>
                     </div>
                 </div>
@@ -325,8 +410,54 @@
         opacity: 0.85;
     }
 
+    .primary-button:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
     .small-button {
         font-size: 12px;
         padding: 7px 11px;
+    }
+
+    .progress-block {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-top: 5px;
+    }
+
+    .progress-bar {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--button-elevated);
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--blue);
+        transition: width 0.2s linear;
+    }
+
+    .progress-text {
+        font-size: 12px;
+        color: var(--gray);
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .progress-size {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .install-error {
+        font-size: 12px;
+        color: var(--red);
+        overflow-wrap: anywhere;
+        margin-top: 3px;
     }
 </style>

@@ -24,6 +24,13 @@ contextBridge.exposeInMainWorld("cobaltDesktop", {
     clearSavePath: () => ipcRenderer.invoke("cobalt:clear-save-path"),
     getAppVersion: () => ipcRenderer.invoke("cobalt:get-app-version"),
     checkForUpdates: () => ipcRenderer.invoke("cobalt:check-for-updates"),
+    installUpdate: () => ipcRenderer.invoke("cobalt:install-update"),
+    onUpdateProgress: (callback) => {
+        if (typeof callback !== "function") return () => {};
+        const handler = (_event, info) => callback(info);
+        ipcRenderer.on("cobalt:update-progress", handler);
+        return () => ipcRenderer.removeListener("cobalt:update-progress", handler);
+    },
     showItemInFolder: (filePath) => {
         if (typeof filePath === "string" && filePath.length > 0) {
             ipcRenderer.send("cobalt:show-item-in-folder", filePath);

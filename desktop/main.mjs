@@ -10,11 +10,17 @@ import {
 
 import { spawn } from "node:child_process";
 import {
+    accessSync,
     appendFileSync,
+    chmodSync,
+    constants as fsConstants,
     createReadStream,
+    createWriteStream,
     existsSync,
     mkdirSync,
+    readdirSync,
     readFileSync,
+    rmSync,
     statSync,
     writeFileSync,
 } from "node:fs";
@@ -39,6 +45,8 @@ let webServer = null;
 let apiURL = null;
 let webURL = null;
 let logFile = null;
+let pendingUpdate = null;
+let updateInstallInProgress = false;
 
 const MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -579,6 +587,220 @@ const start = async () => {
     createWindow();
 };
 
+// ---------------------------------------------------------------------------
+// in-app updates: download the release asset, install it, relaunch
+// ---------------------------------------------------------------------------
+
+const UPDATE_URL_PATTERN = /^https:\/\/github\.com\/saberenika\/cobalt\.app\/releases\/download\//i;
+
+const canSelfUpdate = () => {
+    if (!app.isPackaged) return false;
+    if (process.platform === "darwin" || process.platform === "win32") return true;
+    if (process.platform === "linux") return Boolean(process.env.APPIMAGE);
+    return false;
+};
+
+const sendUpdateProgress = (data) => {
+    try {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send("cobalt:update-progress", data);
+        }
+    } catch {}
+};
+
+const shq = (value) => `'${String(value).replace(/'/g, `'\\''`)}'`;
+
+const runCommand = (cmd, args, opts = {}) => new Promise((resolve) => {
+    let child;
+    try {
+        child = spawn(cmd, args, { ...opts });
+    } catch (error) {
+        resolve({ ok: false, code: -1, stdout: "", stderr: String(error?.message || error) });
+        return;
+    }
+
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+    const done = (result) => {
+        if (settled) return;
+        settled = true;
+        resolve(result);
+    };
+
+    child.stdout?.on("data", (d) => { stdout += d; });
+    child.stderr?.on("data", (d) => { stderr += d; });
+    child.on("error", (error) => done({ ok: false, code: -1, stdout, stderr: error.message }));
+    child.on("close", (code) => done({ ok: code === 0, code: code ?? -1, stdout, stderr }));
+});
+
+const downloadUpdateFile = async (url, destination, sizeHint = 0) => {
+    const res = await fetch(url, {
+        headers: {
+            "user-agent": `cobalt-desktop/${app.getVersion()}`,
+            "accept": "application/octet-stream",
+        },
+        redirect: "follow",
+        signal: AbortSignal.timeout(15 * 60 * 1000),
+    });
+
+    if (!res.ok || !res.body) {
+        throw new Error(`download failed (HTTP ${res.status})`);
+    }
+
+    const total = Number(res.headers.get("content-length")) || Number(sizeHint) || 0;
+    let received = 0;
+    let lastSent = 0;
+    const file = createWriteStream(destination);
+
+    try {
+        for await (const chunk of res.body) {
+            const buf = Buffer.from(chunk);
+            if (!file.write(buf)) {
+                await new Promise((resolve) => file.once("drain", resolve));
+            }
+            received += buf.length;
+            const now = Date.now();
+            if (now - lastSent > 200 || (total && received >= total)) {
+                lastSent = now;
+                sendUpdateProgress({
+                    phase: "downloading",
+                    percent: total ? Math.min(100, Math.round((received / total) * 100)) : null,
+                    received,
+                    total,
+                });
+            }
+        }
+    } finally {
+        await new Promise((resolve, reject) => file.end((err) => err ? reject(err) : resolve()));
+    }
+
+    sendUpdateProgress({ phase: "downloading", percent: 100, received, total });
+    return { received, total };
+};
+
+const installMacUpdate = async (asset, downloadPath, tmpDir) => {
+    const match = app.getPath("exe").match(/^(.*\.app)(?:\/|$)/);
+    const targetBundle = match?.[1];
+    if (!targetBundle) throw new Error("could not locate the installed cobalt app");
+
+    try {
+        accessSync(path.dirname(targetBundle), fsConstants.W_OK);
+    } catch {
+        throw new Error("move cobalt to /Applications or a writable folder to enable in-app updates");
+    }
+
+    const mountPoint = path.join(tmpDir, "mnt");
+    mkdirSync(mountPoint, { recursive: true });
+
+    const attach = await runCommand("hdiutil", [
+        "attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mountPoint, downloadPath,
+    ]);
+    if (!attach.ok) throw new Error("couldn't mount the update disk image");
+
+    let stagedApp = null;
+    try {
+        const entries = readdirSync(mountPoint).filter((name) => name.toLowerCase().endsWith(".app"));
+        const appEntry = entries.find((name) => name.toLowerCase().startsWith("cobalt")) || entries[0];
+        if (!appEntry) throw new Error("the update disk image has no app bundle");
+
+        stagedApp = path.join(tmpDir, "cobalt.app");
+        rmSync(stagedApp, { recursive: true, force: true });
+        const copy = await runCommand("ditto", [path.join(mountPoint, appEntry), stagedApp]);
+        if (!copy.ok) throw new Error("couldn't copy the new app bundle");
+    } finally {
+        await runCommand("hdiutil", ["detach", mountPoint, "-force"]);
+    }
+
+    const scriptPath = path.join(tmpDir, "install-update.sh");
+    const backupBundle = `${targetBundle}.old`;
+    const procPattern = `${targetBundle}/Contents/MacOS/cobalt`;
+
+    writeFileSync(scriptPath, `#!/bin/bash
+sleep 1.5
+for i in $(seq 1 160); do
+    if ! pgrep -f ${shq(procPattern)} >/dev/null 2>&1; then break; fi
+    sleep 0.5
+done
+rm -rf ${shq(backupBundle)}
+if [ -d ${shq(targetBundle)} ]; then
+    mv ${shq(targetBundle)} ${shq(backupBundle)} 2>/dev/null || true
+fi
+if /usr/bin/ditto ${shq(stagedApp)} ${shq(targetBundle)}; then
+    rm -rf ${shq(backupBundle)}
+else
+    rm -rf ${shq(targetBundle)}
+    mv ${shq(backupBundle)} ${shq(targetBundle)} 2>/dev/null || true
+    exit 1
+fi
+/usr/bin/xattr -cr ${shq(targetBundle)} 2>/dev/null || true
+/usr/bin/open ${shq(targetBundle)}
+`, { mode: 0o755 });
+
+    const child = spawn("/bin/bash", [scriptPath], { detached: true, stdio: "ignore" });
+    child.unref();
+};
+
+const installWindowsUpdate = async (asset, downloadPath, tmpDir) => {
+    const exePath = app.getPath("exe");
+    const scriptPath = path.join(tmpDir, "install-update.cmd");
+
+    const cmd = [
+        "@echo off",
+        "timeout /t 2 /nobreak >nul",
+        `"${downloadPath}" /S --updated`,
+        "timeout /t 2 /nobreak >nul",
+        `start "" "${exePath}"`,
+    ].join("\r\n");
+
+    writeFileSync(scriptPath, cmd, "utf8");
+    const child = spawn("cmd.exe", ["/c", scriptPath], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: true,
+    });
+    child.unref();
+};
+
+const installLinuxUpdate = async (asset, downloadPath, tmpDir) => {
+    const target = process.env.APPIMAGE;
+    if (!target) throw new Error("in-app updates need the AppImage build");
+
+    try {
+        accessSync(path.dirname(target), fsConstants.W_OK);
+    } catch {
+        throw new Error("move the AppImage to a writable folder to enable in-app updates");
+    }
+
+    try {
+        chmodSync(downloadPath, 0o755);
+    } catch {}
+
+    const staged = `${target}.update`;
+    const backup = `${target}.old`;
+    const scriptPath = path.join(tmpDir, "install-update.sh");
+
+    writeFileSync(scriptPath, `#!/bin/bash
+sleep 1.5
+for i in $(seq 1 160); do
+    if ! pgrep -f ${shq(target)} >/dev/null 2>&1; then break; fi
+    sleep 0.5
+done
+cp -f ${shq(downloadPath)} ${shq(staged)} || exit 1
+chmod +x ${shq(staged)} || exit 1
+mv -f ${shq(target)} ${shq(backup)} 2>/dev/null || true
+if ! mv -f ${shq(staged)} ${shq(target)}; then
+    mv -f ${shq(backup)} ${shq(target)} 2>/dev/null || true
+    exit 1
+fi
+rm -f ${shq(backup)} 2>/dev/null || true
+${shq(target)} >/dev/null 2>&1 &
+`, { mode: 0o755 });
+
+    const child = spawn("/bin/bash", [scriptPath], { detached: true, stdio: "ignore" });
+    child.unref();
+};
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
     app.quit();
@@ -667,7 +889,7 @@ if (!gotLock) {
         };
 
         const pickAsset = (assets) => {
-            const find = (re) => assets.find((a) => re.test(a?.name || ""))?.browser_download_url;
+            const find = (re) => assets.find((a) => re.test(a?.name || ""));
             if (process.platform === "darwin") {
                 return process.arch === "arm64"
                     ? (find(/macos-apple-silicon\.dmg$/i) || find(/macos-arm64\.dmg$/i) || find(/macos[^/]*\.dmg$/i))
@@ -710,6 +932,21 @@ if (!gotLock) {
                 if (x !== y) { hasUpdate = x > y; break; }
             }
 
+            const asset = pickAsset(release.assets || []);
+            const assetUrl = asset?.browser_download_url;
+            const canInstall = Boolean(hasUpdate && assetUrl && UPDATE_URL_PATTERN.test(assetUrl) && canSelfUpdate());
+
+            pendingUpdate = hasUpdate && canInstall
+                ? {
+                    latest,
+                    asset: {
+                        name: asset.name,
+                        url: assetUrl,
+                        size: Number(asset.size) || 0,
+                    },
+                }
+                : null;
+
             return {
                 ok: true,
                 current,
@@ -717,7 +954,10 @@ if (!gotLock) {
                 hasUpdate,
                 name: release.name || "",
                 url: release.html_url || "https://github.com/saberenika/cobalt.app/releases",
-                downloadUrl: pickAsset(release.assets || []) || release.html_url,
+                downloadUrl: assetUrl || release.html_url,
+                assetName: asset?.name || null,
+                assetSize: Number(asset?.size) || 0,
+                canInstall,
                 publishedAt: release.published_at || null,
             };
         } catch (error) {
@@ -728,6 +968,58 @@ if (!gotLock) {
                     ? "github took too long to respond"
                     : "couldn't reach github",
             };
+        }
+    });
+
+    ipcMain.handle("cobalt:install-update", async () => {
+        if (updateInstallInProgress) {
+            return { ok: false, error: "an update is already in progress" };
+        }
+        if (!pendingUpdate || !pendingUpdate.asset) {
+            return { ok: false, error: "check for updates first" };
+        }
+        if (!canSelfUpdate()) {
+            return { ok: false, error: "in-app update isn't available for this install" };
+        }
+        if (!UPDATE_URL_PATTERN.test(pendingUpdate.asset.url)) {
+            return { ok: false, error: "unexpected update download url" };
+        }
+
+        updateInstallInProgress = true;
+        const tmpDir = path.join(app.getPath("temp"), "cobalt-update");
+
+        try {
+            rmSync(tmpDir, { recursive: true, force: true });
+            mkdirSync(tmpDir, { recursive: true });
+            sendUpdateProgress({ phase: "downloading", percent: 0, received: 0, total: pendingUpdate.asset.size });
+
+            const name = path.basename(new URL(pendingUpdate.asset.url).pathname).replace(/[^a-zA-Z0-9._-]/g, "_");
+            if (!name) throw new Error("the update asset has no filename");
+            const downloadPath = path.join(tmpDir, name);
+
+            await downloadUpdateFile(pendingUpdate.asset.url, downloadPath, pendingUpdate.asset.size);
+
+            sendUpdateProgress({ phase: "installing" });
+
+            if (process.platform === "darwin") {
+                await installMacUpdate(pendingUpdate.asset, downloadPath, tmpDir);
+            } else if (process.platform === "win32") {
+                await installWindowsUpdate(pendingUpdate.asset, downloadPath, tmpDir);
+            } else if (process.platform === "linux") {
+                await installLinuxUpdate(pendingUpdate.asset, downloadPath, tmpDir);
+            } else {
+                throw new Error("in-app update isn't supported on this platform");
+            }
+
+            log(`installing update ${pendingUpdate.latest} from ${name}`);
+            setTimeout(() => app.quit(), 1500);
+            return { ok: true, installing: true, latest: pendingUpdate.latest };
+        } catch (error) {
+            updateInstallInProgress = false;
+            const message = error?.message || "couldn't install the update";
+            log(`update install failed: ${message}`);
+            sendUpdateProgress({ phase: "error", message });
+            return { ok: false, error: message };
         }
     });
 

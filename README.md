@@ -37,12 +37,12 @@ a native desktop app for macOS, Windows and Linux that bundles cobalt's api and 
 
 | platform | chip / type | download |
 | --- | --- | --- |
-| macOS | apple silicon (m1, m2, m3, m4) | [dmg installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.5/cobalt-11.7.5-macos-apple-silicon.dmg) · [zip](https://github.com/saberenika/cobalt.app/releases/download/v11.7.5/cobalt-11.7.5-macos-apple-silicon.zip) |
-| macOS | intel (x86_64) | [dmg installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.5/cobalt-11.7.5-macos-intel.dmg) · [zip](https://github.com/saberenika/cobalt.app/releases/download/v11.7.5/cobalt-11.7.5-macos-intel.zip) |
-| Windows | x64 | [setup installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.5/cobalt-11.7.5-windows-x64-setup.exe) · [portable exe](https://github.com/saberenika/cobalt.app/releases/download/v11.7.5/cobalt-11.7.5-windows-x64-portable.exe) |
-| Linux | x64 | [AppImage](https://github.com/saberenika/cobalt.app/releases/download/v11.7.5/cobalt-11.7.5-linux-x64.AppImage) |
+| macOS | apple silicon (m1, m2, m3, m4) | [dmg installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.6/cobalt-11.7.6-macos-apple-silicon.dmg) · [zip](https://github.com/saberenika/cobalt.app/releases/download/v11.7.6/cobalt-11.7.6-macos-apple-silicon.zip) |
+| macOS | intel (x86_64) | [dmg installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.6/cobalt-11.7.6-macos-intel.dmg) · [zip](https://github.com/saberenika/cobalt.app/releases/download/v11.7.6/cobalt-11.7.6-macos-intel.zip) |
+| Windows | x64 | [setup installer](https://github.com/saberenika/cobalt.app/releases/download/v11.7.6/cobalt-11.7.6-windows-x64-setup.exe) · [portable exe](https://github.com/saberenika/cobalt.app/releases/download/v11.7.6/cobalt-11.7.6-windows-x64-portable.exe) |
+| Linux | x64 | [AppImage](https://github.com/saberenika/cobalt.app/releases/download/v11.7.6/cobalt-11.7.6-linux-x64.AppImage) |
 
-these direct links point at the [cobalt desktop v11.7.5](https://github.com/saberenika/cobalt.app/releases/tag/v11.7.5) release. every version and asset is also listed on the [releases page](https://github.com/saberenika/cobalt.app/releases).
+these direct links point at the [cobalt desktop v11.7.6](https://github.com/saberenika/cobalt.app/releases/tag/v11.7.6) release. every version and asset is also listed on the [releases page](https://github.com/saberenika/cobalt.app/releases).
 
 ### what's included
 
@@ -50,7 +50,7 @@ these direct links point at the [cobalt desktop v11.7.5](https://github.com/sabe
 - **more services** - youtube, spotify (track links are matched to the same audio on youtube), soundcloud and bandlab (track, post, revision and embed links), plus every other cobalt service such as tiktok, instagram, x/twitter, reddit, facebook, vimeo, twitch clips, bluesky and more.
 - **automatic downloads** - finished downloads save straight to the folder you choose in settings (or use the native save dialog), and the processing queue shows a clickable **saved to** path that opens the file in finder / explorer.
 - **supported services tab** - a clear list of every service, what it downloads, format notes, and credits inside the app.
-- **updates** - about → desktop app shows the installed version and checks github for a newer release, with a one-click download for your chip.
+- **updates** - about → desktop app shows the installed version, checks github for a newer release, and installs it in place with a progress bar before restarting. no browser trip needed.
 - **local processing** - remuxing and audio extraction happen on your device. the convert tab accepts local video and audio files: remux them, or extract the audio track from a video as mp3, m4a or wav (the home page links straight to audio extraction).
 
 ### install notes

@@ -31,9 +31,25 @@ declare global {
                 name?: string;
                 url?: string;
                 downloadUrl?: string;
+                assetName?: string | null;
+                assetSize?: number;
+                canInstall?: boolean;
                 publishedAt?: string | null;
                 error?: string;
             }>;
+            installUpdate?: () => Promise<{
+                ok: boolean;
+                installing?: boolean;
+                latest?: string;
+                error?: string;
+            }>;
+            onUpdateProgress?: (callback: (info: {
+                phase: "downloading" | "installing" | "error";
+                percent?: number | null;
+                received?: number;
+                total?: number;
+                message?: string;
+            }) => void) => () => void;
             showItemInFolder?: (filePath: string) => void;
             onFileSaved?: (callback: (info: { filename: string; path: string }) => void) => () => void;
         };
