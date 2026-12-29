@@ -362,6 +362,11 @@ const openExternal = (url) => {
 
 const buildMenu = () => {
     const isMac = process.platform === "darwin";
+    const openUpdatesPage = () => {
+        if (mainWindow && !mainWindow.isDestroyed() && webURL) {
+            mainWindow.loadURL(`${webURL}/about/version`);
+        }
+    };
     const template = [
         ...(isMac
             ? [
@@ -369,6 +374,7 @@ const buildMenu = () => {
                       label: APP_NAME,
                       submenu: [
                           { role: "about" },
+                          { label: "Check for Updates…", click: openUpdatesPage },
                           { type: "separator" },
                           { role: "services" },
                           { type: "separator" },
@@ -424,6 +430,11 @@ const buildMenu = () => {
         {
             role: "help",
             submenu: [
+                {
+                    label: "Check for Updates…",
+                    click: openUpdatesPage,
+                },
+                { type: "separator" },
                 {
                     label: "cobalt.tools",
                     click: () => openExternal("https://cobalt.tools"),
